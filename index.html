@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20"><title>Anro Shop</title>
+<style>
+:root{--g:#1B5E20;--g2:#2E7D32;--bg:#F2F5EF;--ink:#1c2a1c;--mut:#6b7a6b;--card:#fff;--line:#E2E8DC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;max-width:560px;margin:auto;min-height:100vh;padding-bottom:78px}
+button,input,select,textarea{font:inherit}
+.top{display:flex;align-items:center;gap:10px;padding:16px 14px 6px}.top h2{margin:0;flex:1;font-size:22px}
+.pill{background:var(--g);color:#fff;border-radius:20px;padding:7px 14px;font-weight:700}
+.in{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:5px 0}
+.btn{width:100%;border:0;background:var(--g);color:#fff;font-weight:700;border-radius:14px;padding:14px;margin-top:8px}
+.btn.l{background:#E8F5E9;color:var(--g)}.btn.r{background:#FDECEC;color:#C62828}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:10px 14px}.cat{text-align:center;font-size:12px;flex:none;width:64px}
+.ring{position:relative;width:54px;height:54px;border-radius:50%;background:#E8F5E9 center/cover;margin:auto;border:2px solid var(--line)}
+.cat.on .ring{border-color:var(--g)}
+.badge{position:absolute;top:-4px;right:-10px;background:#D32F2F;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:9px;animation:jump .38s infinite alternate}
+@keyframes jump{to{transform:translateY(-4px)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 14px}
+.p{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px #0001;position:relative}
+.p .im{aspect-ratio:1/1;background:#eee center/cover}.p b{display:block;padding:8px 10px 0;font-weight:600}.p span{display:block;padding:2px 10px 10px;color:var(--g);font-weight:700}
+.off{position:absolute;top:8px;left:8px;background:#D32F2F;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px}
+.old{color:var(--mut);text-decoration:line-through;font-weight:400;font-size:12px;margin-left:4px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:10px 0 8px;color:var(--mut);font-size:12px;position:relative;height:58px}
+.nav button.on{color:var(--g);font-weight:700}.nav i{display:block;font-style:normal;font-size:21px}
+.face{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;color:#D32F2F;font-weight:700;pointer-events:none}
+.face img{width:34px;height:34px;object-fit:contain}.face.show{display:flex}.face.show img{animation:pop .5s cubic-bezier(.3,1.6,.5,1),wig .9s .6s 3}
+@keyframes pop{from{transform:scale(0)}}@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.card{background:#fff;border-radius:16px;margin:10px 14px;padding:14px;box-shadow:0 1px 4px #0001}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:9}.sheet.show{display:flex}
+.sheet>div{background:#fff;width:100%;max-width:560px;margin:auto;border-radius:24px 24px 0 0;padding:18px;max-height:88vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{padding:8px 14px;border-radius:12px;background:#F4F6F1;border:1px solid var(--line)}.chip.on{background:var(--g);color:#fff}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.st{font-weight:700;color:var(--g2)}
+.steps{display:flex;gap:4px;margin:8px 0}.steps i{flex:1;height:5px;border-radius:3px;background:#ddd}.steps i.d{background:var(--g2)}
+.bot{position:fixed;z-index:5;width:46px;pointer-events:none;transition:left 2.8s,top 2.8s;font-size:38px;text-align:center}
+.hide{display:none}
+</style></head><body>
+<div id="app"></div>
+<nav class="nav hide" id="nav"></nav>
+<div class="sheet" id="sheet"><div id="sh"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ===== Paste your Firebase WEB config here (Firebase Console > Project settings > Your apps > Web) =====
+const CONFIG={apiKey:"AIzaSyB-dwHl-hxMelGDaEQbN92sZyMkr4bXdP0",authDomain:"zahirul-fa87d.firebaseapp.com",databaseURL:"https://zahirul-fa87d-default-rtdb.firebaseio.com",projectId:"zahirul-fa87d",storageBucket:"zahirul-fa87d.appspot.com",messagingSenderId:"631616176998",appId:"1:631616176998:web:43485de757370838793ea7"};
+// ======================================================================================================
+firebase.initializeApp(CONFIG);const auth=firebase.auth(),db=firebase.database();
+const $=s=>document.querySelector(s),T=(n,v)=>v==null?"":String(v);
+const S={tab:0,prods:[],cats:[],camp:[{},{},{},{}],cat:"",q:"",orders:[],cart:JSON.parse(localStorage.cart||"[]"),user:null};
+const save=()=>localStorage.cart=JSON.stringify(S.cart);
+const price=p=>{const d=+p.discount||0,b=+p.price||0;return Math.round(b*(100-d)/100)};
+const sizes=p=>T(0,p.size).split(/[,;|\/\n]/).map(x=>x.trim()).filter(Boolean);
+const toast=m=>{const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;z-index:99";document.body.append(t);setTimeout(()=>t.remove(),2200)};
+const sheet=h=>{$("#sh").innerHTML=h;$("#sheet").classList.add("show")};const close=()=>$("#sheet").classList.remove("show");
+$("#sheet").onclick=e=>{if(e.target.id=="sheet")close()};
+
+auth.onAuthStateChanged(u=>{S.user=u;if(!u){$("#nav").classList.add("hide");loginView();return}
+ $("#nav").classList.remove("hide");listen();render()});
+
+function loginView(reg){$("#app").innerHTML=`<div class="card" style="margin-top:60px"><h2>Anro Shop</h2>
+ ${reg?'<input class="in" id="nm" placeholder="Your name">':''}<input class="in" id="em" type="email" placeholder="Email"><input class="in" id="pw" type="password" placeholder="Password">
+ <button class="btn" id="go">${reg?"Create account":"Sign in"}</button><button class="btn l" id="sw">${reg?"I have an account":"New here? Create account"}</button><p id="er" style="color:#C62828"></p></div>`;
+ $("#sw").onclick=()=>loginView(!reg);
+ $("#go").onclick=async()=>{try{if(reg){const c=await auth.createUserWithEmailAndPassword($("#em").value.trim(),$("#pw").value);await c.user.updateProfile({displayName:$("#nm").value.trim()})}else await auth.signInWithEmailAndPassword($("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent=e.message.replace("Firebase: ","")}}}
+
+let on=false;function listen(){if(on)return;on=true;
+ db.ref("Add").on("value",s=>{S.prods=[];s.forEach(c=>{const p=c.val();p.key=c.key;S.prods.push(p)});S.prods.reverse();if(S.tab==0)render()});
+ db.ref("Category").on("value",s=>{S.cats=[];s.forEach(c=>{const v=c.val();if(v.active!="false")S.cats.push(v)});if(S.tab==0)render()});
+ db.ref("Campaign").on("value",s=>{for(let i=0;i<4;i++){const v=s.child("t"+i).val()||{};S.camp[i]=v.active=="true"?v:{}}navBar()});
+ db.ref("Order").orderByChild("uid").equalTo(S.user.uid).on("value",s=>{S.orders=[];s.forEach(c=>{S.orders.unshift(c.val())});if(S.tab==3)render()})}
+
+function navBar(){const n=[["🏠","Home"],["🛒","Cart"],["👛","Wallet"],["🕘","History"]];
+ $("#nav").innerHTML=n.map((x,i)=>`<button data-i="${i}" class="${S.tab==i?"on":""}"><i>${x[0]}</i>${x[1]}${i==1&&S.cart.length?` (${S.cart.length})`:""}<div class="face" id="f${i}"><img><span></span></div></button>`).join("");
+ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{S.tab=+b.dataset.i;render()})}
+// campaign face: 4.5s campaign, 2.5s normal icon, per tab
+setInterval(()=>{const now=Date.now();for(let i=0;i<4;i++){const f=$("#f"+i),c=S.camp[i];if(!f)continue;const sh=f.classList.contains("show");
+ if(!c.name){f.classList.remove("show");continue}
+ if(!sh&&now-(+f.dataset.h||0)>2500){f.querySelector("img").src=c.logo;f.querySelector("span").textContent=c.name;f.classList.add("show");f.dataset.t=now}
+ else if(sh&&now-f.dataset.t>4500){f.classList.remove("show");f.dataset.h=now}}},400);
+// campaign shows 4.5 s, then the normal icon 2.5 s
+function render(){navBar();[home,cart,wallet,history][S.tab]()}
+function card(p){const d=+p.discount||0;return `<div class="p" data-k="${p.key}">${d?`<div class="off">${d}% OFF</div>`:""}<div class="im" style="background-image:url('${T(0,p.img1)}')"></div><b>${T(0,p.title)}</b><span>${price(p)} Tk${d?`<em class="old">${p.price} Tk</em>`:""}</span></div>`}
+function home(){const l=S.prods.filter(p=>(!S.cat||p.category==S.cat)&&T(0,p.title).toLowerCase().includes(S.q.toLowerCase()));
+ $("#app").innerHTML=`<div class="top"><h2>Hi, ${T(0,S.user.displayName)||"there"}</h2></div><div style="padding:0 14px"><input class="in" id="q" placeholder="Search for products" value="${S.q}"></div>
+ <div class="cats">${S.cats.map(c=>`<div class="cat ${S.cat==c.name?"on":""}" data-c="${c.name}"><div class="ring" style="background-image:url('${T(0,c.image)}')">${c.campaign?`<span class="badge">${c.campaign}</span>`:""}</div>${c.name}</div>`).join("")}</div>
+ <div class="grid">${l.map(card).join("")||'<p style="padding:20px">No products</p>'}</div>`;
+ $("#q").oninput=e=>{S.q=e.target.value;const x=e.target.selectionStart;home();$("#q").focus();$("#q").setSelectionRange(x,x)};
+ document.querySelectorAll(".cat").forEach(c=>c.onclick=()=>{S.cat=S.cat==c.dataset.c?"":c.dataset.c;home()});
+ document.querySelectorAll(".p").forEach(c=>c.onclick=()=>detail(c.dataset.k))}
+function detail(k){const p=S.prods.find(x=>x.key==k),z=sizes(p);let sel=z[0]||"",q=1;
+ const draw=()=>{sheet(`<div class="im" style="aspect-ratio:1/1;border-radius:16px;background:#eee center/cover url('${T(0,p.img1)}')"></div><h3>${T(0,p.title)}</h3><b style="color:var(--g);font-size:20px">${price(p)} Tk</b>
+ ${z.length?`<div class="chips">${z.map(s=>`<span class="chip ${s==sel?"on":""}" data-s="${s}">${s}</span>`).join("")}</div>`:""}
+ <div class="row"><span>Quantity</span><span><button class="chip" id="m">−</button> <b>${q}</b> <button class="chip" id="a">+</button></span></div><button class="btn" id="add">Add to cart</button>`);
+ document.querySelectorAll("[data-s]").forEach(c=>c.onclick=()=>{sel=c.dataset.s;draw()});$("#m").onclick=()=>{q=Math.max(1,q-1);draw()};$("#a").onclick=()=>{q++;draw()};
+ $("#add").onclick=()=>{S.cart.push({key:k,size:sel,qty:q});save();close();toast("Added to cart");navBar()}};draw()}
+function cart(){const it=S.cart.map((c,i)=>({c,i,p:S.prods.find(x=>x.key==c.key)})).filter(x=>x.p);const sum=it.reduce((a,x)=>a+price(x.p)*x.c.qty,0);
+ $("#app").innerHTML=`<div class="top"><h2>Cart</h2></div>${it.map(x=>`<div class="card row"><div><b>${x.p.title}</b><br>${x.c.size} × ${x.c.qty}</div><div><b>${price(x.p)*x.c.qty} Tk</b><br><a data-d="${x.i}" style="color:#C62828">Remove</a></div></div>`).join("")||'<p style="padding:20px">Cart is empty</p>'}
+ ${it.length?`<div class="card"><div class="row"><b>Total</b><b>${sum} Tk</b></div><button class="btn" id="co">Checkout (Cash on delivery)</button></div>`:""}`;
+ document.querySelectorAll("[data-d]").forEach(a=>a.onclick=()=>{S.cart.splice(+a.dataset.d,1);save();cart();navBar()});
+ if(it.length)$("#co").onclick=()=>checkout(it)}
+function checkout(it){const a=JSON.parse(localStorage.addr||"{}"),f=(id,ph,v)=>`<input class="in" id="${id}" placeholder="${ph}" value="${T(0,v)}">`;
+ sheet(`<h3>Delivery details</h3>${f("n","Full name",a.n||S.user.displayName)}${f("ph","Phone",a.ph)}${f("dv","Division",a.dv)}${f("ds","District",a.ds)}${f("up","Upazila",a.up)}${f("ad","Address",a.ad)}<textarea class="in" id="nt" placeholder="Note (optional)"></textarea><button class="btn" id="ok">Place order</button>`);
+ $("#ok").onclick=async()=>{const v=id=>$("#"+id).value.trim(),x={n:v("n"),ph:v("ph"),dv:v("dv"),ds:v("ds"),up:v("up"),ad:v("ad")};
+  if(Object.values(x).some(s=>!s))return toast("Fill all fields");localStorage.addr=JSON.stringify(x);
+  for(const {c,p} of it){const r=db.ref("Order").push(),u=price(p),tot=u*c.qty,del=+p.delivery_charge||0,now=new Date();
+   await r.set({order_id:r.key,uid:S.user.uid,user_name:S.user.displayName||"",product_key:c.key,title:T(0,p.title),img1:T(0,p.img1),category:T(0,p.category),size_ft:c.size,qty:""+c.qty,price:""+u,total_cost:""+tot,sell_price:""+u,delivery_charge:""+del,customer_total:""+(tot+del),advance:"0",due:""+(tot+del),profit:"0",customer_name:x.n,phone:x.ph,alt_phone:"",division:x.dv,district:x.ds,upazila:x.up,area:"",address:x.ad,full_address:`${x.ad}, ${x.up}, ${x.ds}, ${x.dv}`,note:v("nt"),status:"Pending",date:now.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}),timestamp:""+now.getTime()})}
+  S.cart=[];save();close();toast("Order placed!");S.tab=3;render()}}
+function wallet(){$("#app").innerHTML=`<div class="top"><h2>Wallet</h2></div><div class="card"><p>Deposits and withdrawals are available in the Android app.</p><button class="btn r" id="lo">Sign out</button></div>`;$("#lo").onclick=()=>auth.signOut()}
+const stage=s=>{s=s.toLowerCase();return/cancel|reject|fail/.test(s)?-1:/deliver|complete|success|done/.test(s)?3:/ship|courier|way|dispatch/.test(s)?2:/confirm|process|approv|accept|packed/.test(s)?1:0};
+function history(){$("#app").innerHTML=`<div class="top"><h2>History</h2></div>`+(S.orders.map(o=>{const st=stage(T(0,o.status));return `<div class="card"><div class="row"><b>${o.title}</b><span class="st">${st<0?"Cancelled":o.status}</span></div>
+ <div style="color:var(--mut)">${o.size_ft} × ${o.qty} · ${o.customer_total} Tk · ${o.date}</div><div class="steps">${[0,1,2,3].map(i=>`<i class="${st>=i?"d":""}"></i>`).join("")}</div>
+ <small>Placed · Confirmed · Shipped · Delivered</small>${o.courier?`<p>Courier: ${o.courier} ${o.tracking_id||""}</p>`:""}
+ ${st==0&&/pending/i.test(o.status)?`<button class="btn r" data-c="${o.order_id}">Cancel order</button>`:""}</div>`}).join("")||'<p style="padding:20px">No orders yet</p>');
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>confirm("Cancel this order?")&&db.ref("Order/"+b.dataset.c+"/status").set("Cancelled"))}
+</script></body></html>
